@@ -1,0 +1,473 @@
+-- =========================================
+-- NINJA HUB V2 FULL
+-- by natbols.
+-- =========================================
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local Lighting = game:GetService("Lighting")
+local RunService = game:GetService("RunService")
+local Stats = game:GetService("Stats")
+
+local player = Players.LocalPlayer
+
+-- GUI
+local gui = Instance.new("ScreenGui")
+gui.Name = "NinjaHubV2"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+-- BLUR
+local blur = Instance.new("BlurEffect")
+blur.Size = 0
+blur.Parent = Lighting
+
+-- =========================================
+-- BOTÃO ABRIR
+-- =========================================
+
+local openButton = Instance.new("TextButton")
+openButton.Size = UDim2.new(0,55,0,55)
+openButton.Position = UDim2.new(0,15,0.5,-25)
+openButton.BackgroundColor3 = Color3.fromRGB(20,20,20)
+openButton.Text = "☰"
+openButton.Font = Enum.Font.GothamBlack
+openButton.TextScaled = true
+openButton.TextColor3 = Color3.new(1,1,1)
+openButton.Parent = gui
+
+Instance.new("UICorner", openButton).CornerRadius = UDim.new(1,0)
+
+-- =========================================
+-- HUB
+-- =========================================
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0,0,0,360)
+frame.Position = UDim2.new(0.5,-275,0.5,-180)
+frame.BackgroundColor3 = Color3.fromRGB(12,12,12)
+frame.BorderSizePixel = 0
+frame.Visible = false
+frame.Parent = gui
+
+Instance.new("UICorner", frame).CornerRadius = UDim.new(0,18)
+
+local stroke = Instance.new("UIStroke")
+stroke.Color = Color3.fromRGB(60,60,60)
+stroke.Thickness = 1.5
+stroke.Parent = frame
+
+-- =========================================
+-- SIDEBAR
+-- =========================================
+
+local sidebar = Instance.new("Frame")
+sidebar.Size = UDim2.new(0,145,1,0)
+sidebar.BackgroundColor3 = Color3.fromRGB(18,18,18)
+sidebar.BorderSizePixel = 0
+sidebar.Parent = frame
+
+Instance.new("UICorner", sidebar).CornerRadius = UDim.new(0,18)
+
+-- FOTO
+local image = Instance.new("ImageLabel")
+image.Size = UDim2.new(0,60,0,60)
+image.Position = UDim2.new(0,15,0,15)
+image.BackgroundTransparency = 1
+image.Image = "rbxassetid://138245190582238"
+image.Parent = sidebar
+
+-- TITULO
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(0,200,0,25)
+title.Position = UDim2.new(0,15,0,80)
+title.BackgroundTransparency = 1
+title.Text = "Ninja Hub"
+title.Font = Enum.Font.GothamBlack
+title.TextSize = 22
+title.TextColor3 = Color3.new(1,1,1)
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Parent = sidebar
+
+-- CREDITOS
+local credit = Instance.new("TextLabel")
+credit.Size = UDim2.new(0,200,0,18)
+credit.Position = UDim2.new(0,15,0,105)
+credit.BackgroundTransparency = 1
+credit.Text = "by natbols."
+credit.Font = Enum.Font.Gotham
+credit.TextSize = 13
+credit.TextColor3 = Color3.fromRGB(150,150,150)
+credit.TextXAlignment = Enum.TextXAlignment.Left
+credit.Parent = sidebar
+
+-- =========================================
+-- FUNÇÃO BOTÃO
+-- =========================================
+
+local function createButton(parent,text,y)
+
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.new(0,115,0,34)
+    b.Position = UDim2.new(0,15,0,y)
+    b.BackgroundColor3 = Color3.fromRGB(25,25,25)
+    b.Text = text
+    b.Font = Enum.Font.Arcade
+    b.TextSize = 14
+    b.TextColor3 = Color3.fromRGB(85,255,85)
+    b.Parent = parent
+
+    Instance.new("UICorner", b).CornerRadius = UDim.new(0,10)
+
+    local s = Instance.new("UIStroke")
+    s.Color = Color3.fromRGB(45,45,45)
+    s.Parent = b
+
+    return b
+end
+
+-- =========================================
+-- ABAS
+-- =========================================
+
+local graphicsButton = createButton(sidebar,"GRAPHICS",145)
+local statsButton = createButton(sidebar,"STATS",185)
+local cameraButton = createButton(sidebar,"CAMERA",225)
+local worldButton = createButton(sidebar,"WORLD",265)
+
+-- =========================================
+-- ÁREA DIREITA
+-- =========================================
+
+local content = Instance.new("Frame")
+content.Size = UDim2.new(1,-160,1,-20)
+content.Position = UDim2.new(0,155,0,10)
+content.BackgroundTransparency = 1
+content.Parent = frame
+
+local function createPage(name)
+
+    local p = Instance.new("Frame")
+    p.Name = name
+    p.Size = UDim2.new(1,0,1,0)
+    p.BackgroundTransparency = 1
+    p.Visible = false
+    p.Parent = content
+
+    return p
+end
+
+local graphicsPage = createPage("Graphics")
+local statsPage = createPage("Stats")
+local cameraPage = createPage("Camera")
+local worldPage = createPage("World")
+
+-- =========================================
+-- TITULOS
+-- =========================================
+
+local function createTitle(parent,text)
+
+    local t = Instance.new("TextLabel")
+    t.Size = UDim2.new(1,0,0,40)
+    t.BackgroundTransparency = 1
+    t.Text = text
+    t.Font = Enum.Font.GothamBlack
+    t.TextSize = 30
+    t.TextColor3 = Color3.new(1,1,1)
+    t.TextXAlignment = Enum.TextXAlignment.Left
+    t.Parent = parent
+
+end
+
+createTitle(graphicsPage,"GRAPHICS")
+createTitle(statsPage,"STATS")
+createTitle(cameraPage,"CAMERA")
+createTitle(worldPage,"WORLD")
+
+-- =========================================
+-- FECHAR PÁGINAS
+-- =========================================
+
+local function hidePages()
+
+    graphicsPage.Visible = false
+    statsPage.Visible = false
+    cameraPage.Visible = false
+    worldPage.Visible = false
+
+end
+
+graphicsButton.MouseButton1Click:Connect(function()
+    hidePages()
+    graphicsPage.Visible = true
+end)
+
+statsButton.MouseButton1Click:Connect(function()
+    hidePages()
+    statsPage.Visible = true
+end)
+
+cameraButton.MouseButton1Click:Connect(function()
+    hidePages()
+    cameraPage.Visible = true
+end)
+
+worldButton.MouseButton1Click:Connect(function()
+    hidePages()
+    worldPage.Visible = true
+end)
+
+-- =========================================
+-- BOTÃO FECHAR HUB
+-- =========================================
+
+local closeHub = Instance.new("TextButton")
+closeHub.Size = UDim2.new(0,30,0,30)
+closeHub.Position = UDim2.new(1,-40,0,10)
+closeHub.BackgroundColor3 = Color3.fromRGB(30,30,30)
+closeHub.Text = "X"
+closeHub.Font = Enum.Font.GothamBold
+closeHub.TextSize = 18
+closeHub.TextColor3 = Color3.new(1,1,1)
+closeHub.Parent = frame
+
+Instance.new("UICorner", closeHub).CornerRadius = UDim.new(1,0)
+
+-- =========================================
+-- ABRIR HUB
+-- =========================================
+
+local opened = false
+
+openButton.MouseButton1Click:Connect(function()
+
+    opened = not opened
+
+    if opened then
+
+        frame.Visible = true
+
+        TweenService:Create(
+            frame,
+            TweenInfo.new(0.35,Enum.EasingStyle.Quint),
+            {
+                Size = UDim2.new(0,550,0,360)
+            }
+        ):Play()
+
+        TweenService:Create(
+            blur,
+            TweenInfo.new(0.3),
+            {
+                Size = 14
+            }
+        ):Play()
+
+    else
+
+        local tween = TweenService:Create(
+            frame,
+            TweenInfo.new(0.3,Enum.EasingStyle.Quint),
+            {
+                Size = UDim2.new(0,0,0,360)
+            }
+        )
+
+        tween:Play()
+
+        TweenService:Create(
+            blur,
+            TweenInfo.new(0.3),
+            {
+                Size = 0
+            }
+        ):Play()
+
+        tween.Completed:Connect(function()
+            frame.Visible = false
+        end)
+
+    end
+end)
+
+closeHub.MouseButton1Click:Connect(function()
+
+    opened = false
+
+    local tween = TweenService:Create(
+        frame,
+        TweenInfo.new(0.3,Enum.EasingStyle.Quint),
+        {
+            Size = UDim2.new(0,0,0,360)
+        }
+    )
+
+    tween:Play()
+
+    TweenService:Create(
+        blur,
+        TweenInfo.new(0.3),
+        {
+            Size = 0
+        }
+    ):Play()
+
+    tween.Completed:Connect(function()
+        frame.Visible = false
+    end)
+
+end)
+
+-- =========================================
+-- BOTÕES FUNCTIONS
+-- =========================================
+
+local function createFunctionButton(parent,text,y)
+
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.new(0,180,0,35)
+    b.Position = UDim2.new(0,15,0,y)
+    b.BackgroundColor3 = Color3.fromRGB(22,22,22)
+    b.Text = text
+    b.Font = Enum.Font.Arcade
+    b.TextSize = 14
+    b.TextColor3 = Color3.fromRGB(85,255,85)
+    b.Parent = parent
+
+    Instance.new("UICorner", b).CornerRadius = UDim.new(0,10)
+
+    return b
+end
+
+-- GRAPHICS
+local boostButton =
+    createFunctionButton(graphicsPage,"FPS BOOST",60)
+
+local ultraButton =
+    createFunctionButton(graphicsPage,"ULTRA GRAPHICS",105)
+
+local neonButton =
+    createFunctionButton(graphicsPage,"NEON",150)
+
+boostButton.MouseButton1Click:Connect(function()
+
+    Lighting.GlobalShadows = false
+    Lighting.FogEnd = 9e9
+
+    settings().Rendering.QualityLevel =
+        Enum.QualityLevel.Level01
+
+end)
+
+ultraButton.MouseButton1Click:Connect(function()
+
+    Lighting.GlobalShadows = true
+    Lighting.Brightness = 3
+
+    settings().Rendering.QualityLevel =
+        Enum.QualityLevel.Level21
+
+end)
+
+neonButton.MouseButton1Click:Connect(function()
+
+    for _,v in pairs(workspace:GetDescendants()) do
+
+        if v:IsA("Part") then
+            v.Material = Enum.Material.Neon
+        end
+
+    end
+
+end)
+
+-- CAMERA
+local fovButton =
+    createFunctionButton(cameraPage,"FOV 100",60)
+
+fovButton.MouseButton1Click:Connect(function()
+
+    workspace.CurrentCamera.FieldOfView = 100
+
+end)
+
+-- WORLD
+local dayButton =
+    createFunctionButton(worldPage,"DAY",60)
+
+local nightButton =
+    createFunctionButton(worldPage,"NIGHT",105)
+
+local sunsetButton =
+    createFunctionButton(worldPage,"SUNSET",150)
+
+dayButton.MouseButton1Click:Connect(function()
+    Lighting.ClockTime = 14
+end)
+
+nightButton.MouseButton1Click:Connect(function()
+    Lighting.ClockTime = 0
+end)
+
+sunsetButton.MouseButton1Click:Connect(function()
+
+    Lighting.ClockTime = 18
+    Lighting.OutdoorAmbient =
+        Color3.fromRGB(255,170,90)
+
+end)
+
+-- STATS
+local fpsLabel = Instance.new("TextLabel")
+fpsLabel.Size = UDim2.new(0,250,0,35)
+fpsLabel.Position = UDim2.new(0,15,0,60)
+fpsLabel.BackgroundTransparency = 1
+fpsLabel.Font = Enum.Font.Arcade
+fpsLabel.TextSize = 18
+fpsLabel.TextColor3 = Color3.fromRGB(85,255,85)
+fpsLabel.TextXAlignment = Enum.TextXAlignment.Left
+fpsLabel.Parent = statsPage
+
+local pingLabel = fpsLabel:Clone()
+pingLabel.Position = UDim2.new(0,15,0,100)
+pingLabel.Parent = statsPage
+
+task.spawn(function()
+
+    local fps = 0
+    local last = tick()
+
+    while true do
+
+        fps += 1
+
+        if tick() - last >= 1 then
+
+            fpsLabel.Text = "FPS : "..fps
+
+            fps = 0
+            last = tick()
+
+        end
+
+        RunService.RenderStepped:Wait()
+
+    end
+end)
+
+task.spawn(function()
+
+    while true do
+
+        local ping = math.floor(
+            Stats.Network.ServerStatsItem["Data Ping"]
+            :GetValue()
+        )
+
+        pingLabel.Text = "PING : "..ping.." MS"
+
+        task.wait(0.2)
+
+    end
+end)
